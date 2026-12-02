@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Where Did I Park?</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#0f2447;--mut:#5a6a85;--line:#dfe5ee;--gold:#e5a323;--navy:#0f2447;--ok:#17704c;--okbg:#d8f0e3;--warn:#8a5700;--warnbg:#fbeccb;--bad:#a8322a;--badbg:#f8dcd8;--grass:#e2eee5;--road:#cfd7e3;--sh:0 1px 2px rgba(15,36,71,.08),0 4px 14px rgba(15,36,71,.06);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);font-size:16px}
+:root[data-theme="dark"]{--bg:#09152a;--card:#12264a;--ink:#edf2fa;--mut:#9eb0cc;--line:#26406b;--ok:#6fd3a4;--okbg:#133b31;--warn:#f0bd5a;--warnbg:#41330f;--bad:#ff9d90;--badbg:#4a1f1d;--grass:#0f2a2a;--road:#1d3560;--sh:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#09152a;--card:#12264a;--ink:#edf2fa;--mut:#9eb0cc;--line:#26406b;--ok:#6fd3a4;--okbg:#133b31;--warn:#f0bd5a;--warnbg:#41330f;--bad:#ff9d90;--badbg:#4a1f1d;--grass:#0f2a2a;--road:#1d3560;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;padding-bottom:88px}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar{background:#0f2447;color:#fff}
+.bar>div{max-width:1120px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.mark{width:38px;height:38px;border-radius:10px;background:var(--gold);color:#0f2447;font-weight:800;font-size:22px;display:grid;place-items:center}
+.bar b{font-size:18px;font-weight:800;letter-spacing:-.01em;display:block;line-height:1.15}
+.bar small{color:#b7c5de;font-size:12.5px}
+.sp{flex:1}
+.tb{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #3a5385;background:#16305c;color:#fff;font-weight:600;font-size:14px}
+.clk{font-weight:700;font-size:15px;text-align:right;line-height:1.1}.clk small{display:block;font-weight:400}
+.app{max-width:1120px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
+label{display:block;font-weight:700;font-size:13.5px;margin:12px 0 6px}
+select,input,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+textarea{min-height:76px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.vc{min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.vc[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kp div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--sh)}
+.kp b{display:block;font-size:26px;line-height:1.1;font-weight:800}.kp span{font-size:12.5px;color:var(--mut)}
+.hero{background:#0f2447;color:#fff;border-radius:20px;padding:20px;margin-bottom:14px;border:1px solid #27406b}
+:root[data-theme="dark"] .hero{background:#1a386a}
+.hero h2{margin:0;font-size:14px;font-weight:600;color:#c9d5ea}
+.big{display:flex;align-items:baseline;gap:10px;margin:4px 0 8px}
+.big b{font-size:64px;line-height:1;font-weight:800;color:var(--gold);letter-spacing:-.03em}
+.big span{color:#d7e1f2}.hero .mut{color:#c9d5ea}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:0;font-weight:700}
+.gold{background:var(--gold);color:#0f2447}.ghost{background:transparent;border:1.5px solid currentColor}
+.red{background:var(--bad);color:#fff}:root[data-theme="dark"] .red{color:#2a0a07}
+.wide{width:100%}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row .btn{flex:1;min-width:130px}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}.neu{background:var(--line);color:var(--ink)}
+h3{font-size:16px;margin:22px 0 10px;font-weight:800}
+.mut{color:var(--mut);font-size:14px}
+.lot{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:var(--sh)}
+.s-ok{border-left-color:var(--ok)}.s-warn{border-left-color:var(--gold)}.s-bad{border-left-color:var(--bad)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.lot b{font-size:17px}
+.bar2{height:7px;border-radius:5px;background:var(--line);margin:10px 0 8px;overflow:hidden}.bar2 i{display:block;height:100%;border-radius:5px}
+.i-ok{background:var(--ok)}.i-warn{background:var(--gold)}.i-bad{background:var(--bad)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pl 1.8s infinite}@keyframes pl{50%{opacity:.25}}
+.empty{text-align:center;padding:26px 16px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav div{display:flex;max-width:1120px;margin:0 auto}
+nav button{flex:1;min-height:62px;border:0;background:none;font-weight:600;font-size:12.5px;color:var(--mut);border-top:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button[aria-current="page"]{color:var(--ink);border-top-color:var(--gold)}
+.dmap{display:none}
+.mw{border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh)}
+.mw svg{display:block;width:100%;height:auto;background:var(--grass)}
+.route{stroke-dasharray:9 7;animation:dash 1s linear infinite}@keyframes dash{to{stroke-dashoffset:-16}}
+.you{animation:pl 1.6s infinite}
+.tr{display:flex;align-items:flex-end;gap:8px;height:84px;margin:8px 0}
+.tr div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px;color:var(--mut);height:100%}
+.tr i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--gold);margin-bottom:4px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.g3 div{background:var(--bg);border-radius:12px;padding:10px;font-size:13px;color:var(--mut)}.g3 b{display:block;font-size:16px;color:var(--ink)}
+.ban{border-radius:16px;padding:16px;margin-bottom:14px;background:#fff7e0;color:#4d3300;border:1px solid #f0d58a}
+.ban.n{background:#1a386a;color:#fff;border-color:#2d5192}
+.ban h2{margin:0;font-size:18px}.ban p{margin:2px 0 0;font-size:14px;opacity:.85}
+.st4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.st4 div{background:rgba(255,255,255,.65);border-radius:12px;padding:10px;font-size:12.5px}.ban.n .st4 div{background:rgba(255,255,255,.1)}
+.st4 b{display:block;font-size:19px}
+.gd{display:flex;align-items:center;gap:10px;margin-top:10px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#0f2447;font-weight:800;display:grid;place-items:center;font-size:13px;flex:none}
+.sg{display:grid;gap:12px}
+.sheet{position:fixed;inset:0;background:rgba(8,16,32,.55);z-index:10;display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
+.panel{background:var(--card);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.ph{display:flex;justify-content:space-between;gap:8px;align-items:center}.ph h2{margin:0;font-size:24px}
+.x{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:none;font-size:18px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:20;max-width:90%;text-align:center}.toast[hidden]{display:none}
+@media (min-width:960px){
+ body{padding-bottom:24px}
+ nav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)}
+ nav button{flex-direction:row;gap:8px;flex:none;padding:0 22px;font-size:14.5px;border-top:0;border-bottom:3px solid transparent}
+ nav button[aria-current="page"]{border-bottom-color:var(--gold)}
+ .home{display:grid;grid-template-columns:430px 1fr;gap:22px;align-items:start}
+ .dmap{display:block;position:sticky;top:76px}
+ .sg{grid-template-columns:1fr 1fr}
+ .sheet{align-items:center}.panel{border-radius:24px}
+ .st4{grid-template-columns:repeat(4,1fr)}
+}
+.lot,.vc,.btn,.tb{transition:transform .12s,box-shadow .12s,filter .12s,border-color .12s}
+.lot:hover{box-shadow:0 2px 4px rgba(15,36,71,.1),0 10px 24px rgba(15,36,71,.12);transform:translateY(-1px)}
+.btn:hover{filter:brightness(1.07)}.btn:active,.lot:active,.vc:active{transform:scale(.98)}
+.vc:hover{border-color:var(--ink)}.tb:hover{background:#1d3d73}
+main>section{animation:fi .22s ease-out}@keyframes fi{from{opacity:0;transform:translateY(6px)}}
+.rr{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.rr:first-child{border-top:0}
+footer{max-width:1120px;margin:0 auto;padding:8px 16px 24px;color:var(--mut);font-size:13px;text-align:center;line-height:1.6}
+nav{box-shadow:0 -2px 12px rgba(15,36,71,.06)}.hero{box-shadow:0 8px 24px rgba(15,36,71,.18)}
+@media (max-width:480px){.bar>div{gap:6px;padding:10px 12px}.bar small,.clk,.clk small{display:none}.bar b{white-space:nowrap}.bar b{font-size:15.5px}.tb{padding:0 9px;font-size:13px;min-width:44px}.mark{width:34px;height:34px;font-size:20px}.clk{font-size:14px}}
+@media (max-width:400px){.mark{display:none}}
+@media (prefers-reduced-motion:reduce){.dot,.route,.panel,.you,main>section{animation:none}.lot,.vc,.btn,.tb{transition:none}}
+</style>
+</head>
+<body>
+<div class="bar"><div>
+  <div class="mark" aria-hidden="true">P</div>
+  <div><b>Where Did I Park?</b><small>LPU campus parking</small></div>
+  <div class="sp"></div>
+  <div class="clk" aria-live="off"><span id="clk"></span><small id="dn"></small></div>
+  <button class="tb" id="usr" aria-label="Account">Sign in</button>
+  <button class="tb" id="th" aria-label="Change theme">Auto</button>
+  <button class="tb" id="tsz" aria-label="Increase text size">A+</button>
+</div></div>
+<nav aria-label="Main"><div id="nav"></div></nav>
+
+<main class="app">
+<section id="v-home" class="home">
+  <div>
+    <div class="card">
+      <label for="blk" style="margin-top:0">I’m going to</label><select id="blk"></select>
+      <label id="vl">My vehicle</label><div class="chips" id="veh" role="group" aria-labelledby="vl"></div>
+    </div>
+    <div class="kp" id="kp"></div>
+    <div id="hero"></div>
+    <div class="live"><span class="dot"></span><span>Live lot status (simulated for this prototype)</span></div>
+    <h3>All lots for your vehicle</h3>
+    <div id="list"></div>
+  </div>
+  <div class="dmap"><div id="rc2"></div><div class="mw"><svg id="map2" viewBox="0 0 400 360" role="img" aria-label="Campus map"></svg></div></div>
+</section>
+
+<section id="v-map" hidden style="max-width:760px;margin:0 auto">
+  <div class="top" style="margin-bottom:10px"><b style="font-size:20px">Campus map</b>
+    <div class="chips"><button class="vc" id="l0" aria-pressed="true">Availability</button><button class="vc" id="l1" aria-pressed="false">Safety layer</button></div></div>
+  <div id="rc"></div>
+  <div class="mw"><svg id="map" viewBox="0 0 400 360" role="img" aria-label="Illustrative campus map with colour-coded parking lots"></svg></div>
+  <div class="chips" style="margin-top:12px"><span class="chip ok">Free</span><span class="chip warn">Filling up</span><span class="chip bad">Full</span><span class="chip neu">G guard</span><span class="chip neu">C CCTV</span><span class="chip neu">L lights</span></div>
+  <p class="mut">Illustrative map, not to scale. Tap a lot for details. Turn on the safety layer to see guards, cameras and lights. After dark the map dims and lit areas glow.</p>
+</section>
+
+<section id="v-safety" hidden>
+  <div id="sbody"></div>
+  <h3>Report an issue</h3>
+  <div class="card" style="max-width:560px">
+    <label for="rl" style="margin-top:0">Lot</label><select id="rl"></select>
+    <label for="ri">What’s wrong?</label>
+    <select id="ri"><option>Broken or dim light</option><option>Suspicious activity</option><option>Blocked entry or exit</option><option>Damaged vehicle</option><option>Something else</option></select>
+    <label for="rt">Details (optional)</label><textarea id="rt"></textarea>
+    <div class="row"><button class="btn gold" id="rs">Send report</button></div>
+  </div>
+</section>
+
+<section id="v-spot" hidden style="max-width:560px;margin:0 auto"></section>
+</main>
+
+<footer>INT335 Design Thinking · Parth, Sujay Sharma and Khushi Upadhyay · Mentor: Bhavna<br>Prototype with simulated data. Guard and security details are samples.<br>Build 5</footer>
+
+<div class="sheet" id="login" hidden><div class="panel" role="dialog" aria-modal="true" aria-label="Sign in">
+  <h2 style="margin:0 0 6px;font-size:22px">Welcome to Where Did I Park?</h2>
+  <p class="mut" style="margin-top:0">Sign in with your LPU registration number to save your spot and send reports, or continue as a visitor.</p>
+  <label for="uid">Registration number</label><input id="uid" inputmode="numeric" autocomplete="off" placeholder="e.g. 12345678">
+  <div class="row"><button class="btn gold" id="si">Sign in</button><button class="btn ghost" id="vi">Continue as visitor</button></div>
+  <p class="mut" style="margin-bottom:0">Demo only. No password is needed and nothing leaves this page.</p></div></div>
+
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true" aria-label="Lot details"></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const BL=["Block 32","Central Library","Hostels","Sports Complex","Auditorium","Cafeteria"];
+const VE=["Bike","Car","Scooter","Cycle","E-rickshaw","Visitor"];
+const L=[
+{id:"A",total:120,free:0,light:3,cctv:1,guard:1,pa:4,t:["Car","Bike","Scooter","Cycle"],d:[90,300,520,640,420,260],x:20,y:96},
+{id:"B",total:60,free:9,light:2,cctv:1,guard:0,pa:11,t:["Bike","Scooter","Cycle","E-rickshaw"],d:[180,120,380,500,300,90],x:150,y:96},
+{id:"C",total:80,free:12,light:3,cctv:1,guard:1,pa:6,t:["Car","Bike","Scooter","Visitor"],d:[250,210,260,350,140,200],x:280,y:96},
+{id:"D",total:50,free:3,light:1,cctv:0,guard:0,pa:17,t:["Car","Bike","Scooter","Cycle"],d:[140,460,600,180,380,520],x:20,y:252},
+{id:"E",total:70,free:31,light:2,cctv:1,guard:0,pa:9,t:["Car","Visitor","E-rickshaw","Bike"],d:[520,380,150,240,560,420],x:150,y:252},
+{id:"F",total:40,free:14,light:3,cctv:1,guard:1,pa:3,t:["Car","Visitor","E-rickshaw","Scooter"],d:[430,160,480,410,90,240],x:280,y:252}];
+const G={A:[["Ramesh K.","Gate guard"],["Imran S.","Lot supervisor"]],C:[["Sunita D.","Gate guard"],["Vikram P.","On patrol"]],F:[["Anil M.","Gate guard"]]};
+const P=[{n:"Patrol 1",area:"Lot B",age:4},{n:"Patrol 2",area:"Hostel road",age:9}];
+L.forEach((l,i)=>{l.age=30+i*47;l.src=l.guard?"Guard verified":"Crowd reported"});
+const BP=[[20,24],[150,24],[280,24],[20,186],[150,186],[280,186]];
+const S={b:0,v:"Bike",nav:null,sheet:null,tab:"home",layer:0,mode:"auto"};
+let mem=null,tk=0,sosArm=0;
+const getSpot=()=>{try{const s=localStorage.getItem("wdip_spot");return s?JSON.parse(s):mem}catch(e){return mem}};
+const putSpot=v=>{mem=v;try{v?localStorage.setItem("wdip_spot",JSON.stringify(v)):localStorage.removeItem("wdip_spot")}catch(e){}};
+const night=()=>{if(S.mode=="dark")return true;if(S.mode=="light")return false;const h=new Date().getHours();return h>=19||h<6};
+const name=l=>"Lot "+l.id;
+const score=l=>{let s=Math.round(l.light/3*40+l.cctv*30+l.guard*30);if(night()&&!l.guard)s-=15;return s};
+const sf=l=>{const s=score(l);return s>=80?["Safe","ok"]:s>=55?["Moderate","warn"]:[l.light<2?"Low light":"Caution","bad"]};
+const st=l=>l.free==0?["Full","bad"]:l.free/l.total<.15?["Filling up","warn"]:["Free","ok"];
+const chip=(t,c)=>`<span class="chip ${c}">${t}</span>`;
+const ago=l=>l.age<60?"just now":Math.floor(l.age/60)+" min ago";
+const lw=n=>["","Poor","Fair","Good"][n];
+const rk=l=>(l.free>0?1e4:0)+score(l)*15-l.d[S.b]+Math.min(l.free,20)*8;
+const lots=()=>L.filter(l=>l.t.includes(S.v)).sort((a,b)=>rk(b)-rk(a));
+const drive=l=>3+l.id.charCodeAt(0)%4;
+const IC={home:"M3 11l9-8 9 8v10H3z",map:"M9 4l6 2 6-2v16l-6 2-6-2-6 2V6zM9 4v16M15 6v16",safety:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",spot:"M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"};
+const ico=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+const ring=l=>{const s=Math.max(0,Math.min(100,score(l))),c=sf(l)[1];return `<svg width="54" height="54" viewBox="0 0 44 44" role="img" aria-label="Safety score ${s} out of 100"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="var(--${c})" stroke-width="5" stroke-linecap="round" stroke-dasharray="${s*1.131} 113.1" transform="rotate(-90 22 22)"/><text x="22" y="26.5" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${s}</text></svg>`};
+const guards=l=>(G[l.id]||[]).map(g=>`<div class="gd"><div class="av">${g[0][0]}</div><div><b style="font-size:14px">${g[0]}</b><div class="mut" style="font-size:12.5px">${g[1]} · on duty</div></div></div>`).join("")||`<p class="mut" style="margin:10px 0 0">No guard posted here. ${night()?"Avoid parking here after dark.":"Covered by the roving patrol."}</p>`;
+
+function theme(){document.documentElement.dataset.theme=night()?"dark":"light";$("#th").textContent={auto:"Auto",light:"Light",dark:"Night"}[S.mode]}
+function clock(){const d=new Date();$("#clk").textContent=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("#dn").textContent=night()?"Night mode":"Daytime"}
+
+function lists(){
+  const ls=lots(),b=ls[0],fr=ls.reduce((a,l)=>a+l.free,0),op=ls.filter(l=>l.free>0).length,sa=ls.filter(l=>l.free>0&&score(l)>=80).length;
+  $("#kp").innerHTML=`<div><b>${fr}</b><span>free spots</span></div><div><b>${op}</b><span>lots open</span></div><div><b>${sa}</b><span>safe lots open</span></div>`;
+  $("#hero").innerHTML=b&&b.free>0?`<div class="hero"><h2>Best option for ${BL[S.b]}</h2>
+  <div class="big"><b>${b.free}</b><span>free of ${b.total} in ${name(b)}</span></div>
+  <div>${chip(...st(b))} ${chip(...sf(b))} <span class="mut">${b.d[S.b]} m from ${BL[S.b]}</span></div>
+  <div class="row"><button class="btn gold" onclick="go2('${b.id}')">Navigate to ${name(b)}</button><button class="btn ghost" onclick="openSheet('${b.id}')">See details</button></div></div>`
+  :`<div class="card empty"><b>Every lot for ${S.v.toLowerCase()} is full right now</b><p class="mut">Check back after 10:30 AM, when the rush eases, or try another vehicle type.</p></div>`;
+  $("#list").innerHTML=ls.map(l=>`<button class="lot s-${st(l)[1]}" onclick="openSheet('${l.id}')"><div class="top"><b>${name(l)}</b><span>${chip(...st(l))} ${chip(...sf(l))}</span></div>
+  <div class="bar2" aria-hidden="true"><i class="i-${st(l)[1]}" style="width:${Math.round((l.total-l.free)/l.total*100)}%"></i></div>
+  <div class="mut">${l.free} of ${l.total} free · ${l.d[S.b]} m from ${BL[S.b]} · ${l.src}, ${ago(l)}</div></button>`).join("")||`<p class="mut">No lots accept this vehicle type.</p>`;
+}
+function chips(){$("#veh").innerHTML=VE.map(v=>`<button class="vc" aria-pressed="${v==S.v}" onclick="S.v='${v}';chips();lists();maps()">${v}</button>`).join("")}
+
+function path(l){const cx=l.x+50,cy=l.y+20,p=[[135,345]];
+  if(l.y<150){if(cx>265)p.push([135,164],[265,164],[265,cy]);else p.push([135,cy])}else{if(cx>265)p.push([135,319],[265,319],[265,cy]);else p.push([135,cy])}
+  p.push([cx,cy]);return p}
+function svg(f){
+  const C={ok:["var(--okbg)","var(--ok)"],warn:["var(--warnbg)","var(--warn)"],bad:["var(--badbg)","var(--bad)"]},n=night();
+  let h=`<defs><pattern id="p${f}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><rect width="1.6" height="9" fill="var(--ink)" opacity=".14"/></pattern><radialGradient id="g${f}"><stop offset="0" stop-color="#ffd166" stop-opacity=".6"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient></defs>`;
+  h+=`<rect width="400" height="360" fill="var(--grass)"/><g fill="var(--road)"><rect y="156" width="400" height="16"/><rect y="311" width="400" height="16"/><rect x="129" width="12" height="360"/><rect x="259" width="12" height="327"/></g><g stroke="var(--card)" stroke-width="1.5" stroke-dasharray="7 7" opacity=".7"><line x1="0" y1="164" x2="400" y2="164"/><line x1="0" y1="319" x2="400" y2="319"/><line x1="135" y1="0" x2="135" y2="360"/><line x1="265" y1="0" x2="265" y2="327"/></g>`;
+  BL.forEach((b,i)=>{const [x,y]=BP[i],on=i==S.b;h+=`<rect x="${x}" y="${y}" width="100" height="${i<3?48:46}" rx="10" fill="var(--card)" stroke="${on?"var(--gold)":"var(--line)"}" stroke-width="${on?3.5:1.5}"/><text x="${x+50}" y="${y+(i<3?29:28)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">${b}</text>${on?`<circle cx="${x+90}" cy="${y+10}" r="5" fill="var(--gold)"/>`:""}`});
+  if(n){h+=`<rect width="400" height="360" fill="#050d1c" opacity=".4"/>`;L.forEach(l=>{if(l.light>=2)h+=`<circle cx="${l.x+50}" cy="${l.y+20}" r="${l.light*24}" fill="url(#g${f})"/>`})}
+  L.forEach(l=>{const c=C[st(l)[1]],on=S.nav==l.id,s=S.layer?`<g font-size="9.5" font-weight="800" text-anchor="middle">${l.guard?`<circle cx="${l.x+24}" cy="${l.y+29}" r="7" fill="var(--gold)"/><text x="${l.x+24}" y="${l.y+32.5}" fill="#0f2447">G</text>`:""}${l.cctv?`<circle cx="${l.x+50}" cy="${l.y+29}" r="7" fill="#0f2447" stroke="#fff" stroke-width="1"/><text x="${l.x+50}" y="${l.y+32.5}" fill="#fff">C</text>`:""}<circle cx="${l.x+76}" cy="${l.y+29}" r="7" fill="#ffd166"/><text x="${l.x+76}" y="${l.y+32.5}" fill="#0f2447">${l.light}</text></g>`:`<text x="${l.x+50}" y="${l.y+32}" text-anchor="middle" font-size="11" font-weight="600" fill="${c[1]}">${st(l)[0]}${l.free?" · "+l.free+" free":""}</text>`;
+    h+=`<g tabindex="0" role="button" aria-label="${name(l)}, ${st(l)[0]}, ${l.free} free" style="cursor:pointer" onclick="openSheet('${l.id}')" onkeydown="if(event.key=='Enter'||event.key==' ')openSheet('${l.id}')"><title>${name(l)}: ${l.free} of ${l.total} free</title><rect x="${l.x}" y="${l.y}" width="100" height="40" rx="10" fill="${c[0]}" stroke="${c[1]}" stroke-width="${on?4:2}"/><rect x="${l.x}" y="${l.y}" width="100" height="40" rx="10" fill="url(#p${f})"/><text x="${l.x+50}" y="${l.y+16}" text-anchor="middle" font-size="13" font-weight="800" fill="${c[1]}">${name(l)}</text>${s}</g>`});
+  if(S.nav){const l=L.find(z=>z.id==S.nav),p=path(l),e=p[p.length-1],pts=p.map(q=>q.join(",")).join(" ");
+    h+=`<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><polyline class="route" points="${pts}" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${e[0]}" cy="${e[1]}" r="6" fill="#0f2447" stroke="#fff" stroke-width="2.5"/><rect x="64" y="309" width="52" height="20" rx="10" fill="#0f2447"/><text x="90" y="323" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${drive(l)} min</text>`}
+  h+=`<circle class="you" cx="135" cy="345" r="11" fill="var(--gold)" opacity=".4"/><circle cx="135" cy="345" r="6" fill="var(--gold)" stroke="#fff" stroke-width="2"/><text x="150" y="349" font-size="11" font-weight="700" fill="var(--ink)">You are here · Main gate</text>`;
+  return h}
+function rcard(){const l=S.nav&&L.find(z=>z.id==S.nav);return l?`<div class="card"><b>Route to ${name(l)}</b><div class="mut">About ${drive(l)} min drive from the main gate · ${l.d[S.b]} m from ${BL[S.b]}</div><div class="row"><button class="btn gold" onclick="parkHere('${l.id}')">I’ve parked here</button><button class="btn ghost" onclick="S.nav=null;maps()">Cancel route</button></div></div>`:`<div class="card mut" style="padding:12px 16px">Open a lot and choose Navigate to see a route here.</div>`}
+function maps(){$("#map").innerHTML=svg("a");$("#map2").innerHTML=svg("b");$("#rc").innerHTML=rcard();$("#rc2").innerHTML=rcard()}
+
+function safety(){
+  const n=night(),h=new Date().getHours(),sh=n?"Night shift":h<14?"Morning shift":"Evening shift",on=Object.values(G).flat().length+P.length,pa=Math.min(...L.map(l=>l.pa),...P.map(p=>p.age));
+  $("#sbody").innerHTML=`<div class="ban ${n?"n":""}"><h2>${n?"Night mode: extra patrols are active":"Daytime: gates are staffed"}</h2><p>${sh} · ${$("#clk").textContent} · updates live with the campus clock</p>
+  <div class="st4"><div><b>${on}</b>guards on duty</div><div><b>5 of 5</b>CCTV cameras online</div><div><b>${n?"On":"Off"}</b>${n?"lights on, dusk to dawn":"daylight, lights off"}</div><div><b>${pa} min</b>since last patrol pass</div></div></div>
+  <div class="row" style="margin:0 0 14px"><button class="btn red" id="sos">Alert security</button><button class="btn gold" id="esc">Request a safe-walk escort</button><button class="btn ghost" id="cal">Call control room</button></div>
+  <div class="card"><b>Security control room</b><div class="mut">Open 24 hours · Block 32 service road (sample details for this prototype)</div>
+  ${P.map(p=>`<div class="gd"><div class="av">P</div><div><b style="font-size:14px">${p.n}</b><div class="mut" style="font-size:12.5px">Near ${p.area} · seen ${p.age} min ago</div></div></div>`).join("")}</div>
+  <h3>Lot-by-lot safety</h3><div class="sg">${[...L].sort((a,b)=>score(b)-score(a)).map(l=>`<div class="card" style="margin:0"><div class="top"><div style="display:flex;gap:12px;align-items:center">${ring(l)}<div><b style="font-size:17px">${name(l)}</b><div>${chip(...sf(l))}</div></div></div><button class="tb" style="background:none;color:var(--ink);border-color:var(--line)" onclick="openSheet('${l.id}')">Details</button></div>
+  <div style="margin-top:10px">${chip("Lighting: "+lw(l.light)+(n&&l.light?" (on)":""),"neu")} ${chip("CCTV: "+(l.cctv?"Online":"None"),"neu")} ${chip("Patrol "+l.pa+" min ago","neu")}</div>${guards(l)}</div>`).join("")}</div>`;
+  $("#sos").onclick=()=>{if(Date.now()-sosArm<4000){sosArm=0;toast("Alert sent to the security control room (demo).")}else{sosArm=Date.now();toast("Tap Alert security again within 4 seconds to confirm.")}};$("#esc").onclick=()=>toast("Escort requested. A guard will meet you at your lot (demo).");$("#cal").onclick=()=>toast("Calling the control room (demo).")}
+
+function spot(){
+  const s=getSpot(),v=$("#v-spot");
+  if(!s){v.innerHTML=`<h3 style="margin-top:0">Save my spot</h3><div class="card"><p class="mut" style="margin-top:0">Save where you parked in one tap, so you can find your vehicle later.</p>
+  <label for="sl">Lot</label><select id="sl">${L.map(l=>`<option value="${l.id}" ${S.pre==l.id?"selected":""}>${name(l)}</option>`).join("")}</select>
+  <label for="sr">Row or landmark</label><input id="sr" placeholder="Row 3, near the gate">
+  <label for="sn">Note (optional)</label><textarea id="sn" placeholder="Blue helmet on the seat"></textarea>
+  <div class="row"><button class="btn gold" id="ss">Save spot</button></div></div>`;
+  $("#ss").onclick=()=>{putSpot({id:$("#sl").value,row:$("#sr").value.trim()||"Not noted",note:$("#sn").value.trim(),t:Date.now(),b:S.b});S.pre=null;toast("Spot saved");spot()}}
+  else{const l=L.find(z=>z.id==s.id),m=Math.max(0,Math.round((Date.now()-s.t)/60000)),nt=s.note.replace(/</g,"&lt;");
+  v.innerHTML=`<h3 style="margin-top:0">My spot</h3><div class="card"><div class="top"><b style="font-size:22px">${name(l)}</b>${chip(...sf(l))}</div>
+  <p style="margin:6px 0"><b>${s.row}</b></p>${nt?`<p class="mut" style="margin:0 0 6px">${nt}</p>`:""}
+  <p class="mut" style="margin:0">Parked at ${new Date(s.t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})} · <span id="el">${m<1?"just now":m+" min ago"}</span></p>
+  <div id="fv"></div><div class="row"><button class="btn gold" id="fm">Find my vehicle</button><button class="btn ghost" id="sm">Show on map</button><button class="btn ghost" id="cl">Clear spot</button></div></div>`;
+  $("#fm").onclick=()=>{$("#fv").innerHTML=`<div class="card" style="background:var(--bg);margin:12px 0 0;box-shadow:none"><b>Walking guide</b><p class="mut" style="margin:4px 0 0">Head to ${name(l)}, about ${l.d[s.b]} m from ${BL[s.b]}. Look for ${s.row}.${nt?" Reminder: "+nt+".":""}</p></div>`};
+  $("#cl").onclick=()=>{putSpot(null);toast("Spot cleared");spot()};$("#sm").onclick=()=>go2(l.id)}
+}
+
+function openSheet(id){S.op=document.activeElement;S.sheet=id;$("#sheet").hidden=false;sheetR();$("#panel").querySelector(".x").focus()}
+function closeSheet(){S.sheet=null;$("#sheet").hidden=true;if(S.op&&S.op.focus&&document.contains(S.op))S.op.focus()}
+function sheetR(){
+  const l=L.find(z=>z.id==S.sheet);if(!l)return;const k=l.id.charCodeAt(0)%5,tr=[25,55,90,100,85,65].map(v=>Math.min(100,Math.round(v*(.7+k*.08))));
+  const sy=$("#panel").scrollTop;$("#panel").innerHTML=`<div class="ph"><div style="display:flex;gap:12px;align-items:center">${ring(l)}<div><h2>${name(l)}</h2><div class="mut">${l.free} of ${l.total} free · ${l.d[S.b]} m from ${BL[S.b]}</div></div></div><button class="x" onclick="closeSheet()" aria-label="Close">✕</button></div>
+  <div style="margin-top:10px">${chip(...st(l))} ${chip(...sf(l))}</div>
+  <div class="g3"><div>Lighting<b>${lw(l.light)}</b></div><div>CCTV<b>${l.cctv?"Online":"None"}</b></div><div>Last patrol<b>${l.pa} min</b></div></div>
+  <b>Guards on duty</b>${guards(l)}
+  <div class="mut" style="margin-top:12px">${l.src} · updated ${ago(l)}</div>
+  <h3>Typical fullness, 7 AM to 12 PM</h3><div class="tr">${tr.map((v,i)=>`<div><i style="height:${v*.62}px" title="${v}% full"></i>${7+i}</div>`).join("")}</div>
+  <p class="mut" style="margin:0">Fills fastest between 9 and 10 AM. Arrive earlier or pick another lot.</p>
+  <div class="row"><button class="btn ghost" onclick="rep('${l.id}',1)">A spot just freed</button><button class="btn ghost" onclick="rep('${l.id}',0)">Lot looks full</button></div>
+  <div class="row"><button class="btn gold wide" onclick="go2('${l.id}')">Navigate to ${name(l)}</button></div>`;$("#panel").scrollTop=sy}
+function rep(id,up){const l=L.find(z=>z.id==id);l.free=up?Math.min(l.total,l.free+1):0;l.age=0;l.src="Crowd reported";sheetR();view();toast("Thanks. Other drivers can see your update.")}
+function go2(id){S.nav=id;closeSheet();go("map")}
+function parkHere(id){S.pre=id;go("spot")}
+function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2800)}
+const TABS=[["home","Home"],["map","Map"],["safety","Safety"],["spot","My spot"]];
+function view(){if(S.tab=="home")lists();maps();if(S.tab=="safety")safety()}
+function go(t){S.tab=t;TABS.forEach(([k])=>{const e=$("#v-"+k);e.hidden=k!=t;e.style.display=k==t?"":"none"});view();if(t=="spot")spot();
+  $("#nav").innerHTML=TABS.map(([k,n])=>`<button ${k==t?'aria-current="page"':""} data-t="${k}">${ico(k)}<span>${n}</span></button>`).join("");window.scrollTo(0,0);try{history.replaceState(null,"","#"+t)}catch(e){}}
+
+$("#blk").innerHTML=BL.map((b,i)=>`<option value="${i}">${b}</option>`).join("");
+$("#blk").onchange=e=>{S.b=+e.target.value;lists();maps()};
+$("#rl").innerHTML=L.map(l=>`<option>${name(l)}</option>`).join("");
+const RP=[];
+function rl(){$("#rlist").innerHTML=RP.length?`<h3>Your recent reports</h3><div class="card" style="max-width:560px">${RP.map(r=>`<div class="rr"><span><b>${r.l}</b> · ${r.i}</span><span class="mut">${r.t}</span></div>`).join("")}</div>`:""}
+function elapsed(){const s=getSpot(),e=$("#el");if(s&&e){const m=Math.max(0,Math.round((Date.now()-s.t)/60000));e.textContent=m<1?"just now":m+" min ago"}}
+$("#rs").closest(".card").insertAdjacentHTML("afterend",'<div id="rlist"></div><h3>Guard console (demo)</h3><div class="card" style="max-width:560px"><p class="mut" style="margin-top:0">Guards update the live count so drivers can trust it.</p><label for="gl" style="margin-top:0">Lot</label><select id="gl"></select><label for="gn">Free spots now</label><input id="gn" type="number" min="0" inputmode="numeric" placeholder="e.g. 12"><div class="row"><button class="btn gold" id="gu">Update count</button></div></div>');
+$("#gl").innerHTML=L.map(l=>`<option value="${l.id}">${name(l)}</option>`).join("");
+$("#gu").onclick=()=>{const l=L.find(z=>z.id==$("#gl").value),n=parseInt($("#gn").value,10);if(isNaN(n)||n<0||n>l.total){toast("Enter a number from 0 to "+l.total+".");return}l.free=n;l.age=0;l.src="Guard verified";$("#gn").value="";view();toast(name(l)+" now shows "+n+" free, marked guard verified.")};
+$("#rs").onclick=()=>{RP.unshift({l:$("#rl").value,i:$("#ri").value,t:new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})});RP.length=Math.min(RP.length,3);$("#rt").value="";rl();toast("Report sent to security. Thank you.")};
+[0,1].forEach(i=>$("#l"+i).onclick=()=>{S.layer=i;$("#l0").setAttribute("aria-pressed",i==0);$("#l1").setAttribute("aria-pressed",i==1);maps()});
+$("#th").onclick=()=>{S.mode={auto:"light",light:"dark",dark:"auto"}[S.mode];theme();clock();view();if(S.sheet)sheetR()};
+let big=false;$("#tsz").onclick=()=>{big=!big;document.documentElement.style.fontSize=big?"18px":"16px";$("#tsz").textContent=big?"A−":"A+";$("#tsz").setAttribute("aria-label",big?"Decrease text size":"Increase text size")};
+$("#sheet").onclick=e=>{if(e.target.id=="sheet")closeSheet()};
+document.addEventListener("keydown",e=>{if(e.key=="Escape")closeSheet()});
+setInterval(()=>{clock();const was=document.documentElement.dataset.theme;theme();if(was!=document.documentElement.dataset.theme)view()},1000);
+setInterval(()=>{tk++;L.forEach(l=>{l.age+=5;l.pa++});P.forEach(p=>p.age++);
+  const l=L[Math.floor(Math.random()*L.length)];l.free=Math.max(0,Math.min(l.total,l.free+Math.floor(Math.random()*5)-2));l.age=0;l.src=l.guard?"Guard verified":"Crowd reported";
+  if(tk%3==0){const m=L[Math.floor(Math.random()*L.length)],p=P[tk%2];m.pa=1;p.age=1;p.area=name(m)}
+  view();if(S.sheet&&l.id==S.sheet)sheetR();elapsed()},5000);
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b)go(b.dataset.t)});
+addEventListener("error",e=>{let d=document.getElementById("err");if(!d){d=document.createElement("div");d.id="err";d.style.cssText="position:fixed;top:0;left:0;right:0;background:#a8322a;color:#fff;padding:8px 12px;z-index:99;font:13px monospace";document.body.appendChild(d)}d.textContent="Script error: "+e.message});
+function paint(){const u=S.u;$("#usr").textContent=!u?"Sign in":u=="visitor"?"Visitor":"ID ••"+u;$("#login").hidden=!!u;if(!u)setTimeout(()=>$("#uid").focus(),50)}
+function setUser(u){try{u?localStorage.setItem("wdip_user",u):localStorage.removeItem("wdip_user")}catch(e){}S.u=u;paint()}
+try{S.u=localStorage.getItem("wdip_user")}catch(e){}
+$("#si").onclick=()=>{const id=$("#uid").value.replace(/\D/g,"");if(id.length<4){toast("Enter your registration number, at least 4 digits.");return}$("#uid").value="";setUser(id.slice(-4))};
+$("#vi").onclick=()=>setUser("visitor");
+$("#uid").addEventListener("keydown",e=>{if(e.key=="Enter")$("#si").click()});
+$("#usr").onclick=()=>setUser(null);
+paint();
+theme();clock();chips();go(TABS.some(x=>x[0]==location.hash.slice(1))?location.hash.slice(1):"home");addEventListener("hashchange",()=>{const t=location.hash.slice(1);if(TABS.some(x=>x[0]==t)&&t!=S.tab)go(t)});
+</script>
+</body>
+</html>
